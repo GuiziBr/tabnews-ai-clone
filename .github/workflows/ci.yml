@@ -1,22 +1,23 @@
-name: Lint
+name: CI
 
 on:
   pull_request:
 
 concurrency:
-  group: lint-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+
+env:
+  HUSKY: 0 # skip git hook installation in CI
 
 jobs:
   lint:
     name: ESLint & Prettier
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      HUSKY: 0 # skip git hook installation in CI
     steps:
       - uses: actions/checkout@v7
 
@@ -34,3 +35,23 @@ jobs:
       - name: Prettier
         if: ${{ !cancelled() }} # report formatting even if ESLint failed
         run: npm run format:check
+
+  build:
+    name: Next.js build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
