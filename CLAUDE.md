@@ -3,11 +3,13 @@
 # tabnews-ai-clone
 
 Next.js 16 (App Router) + React 19 + TypeScript + Tailwind CSS 4. Package manager: npm.
+Node 26 (see `.nvmrc` and `engines`; CI reads `.nvmrc`).
 
 ## Commands
 
 - `npm run dev` — dev server on http://localhost:3000
 - `npm run build` — production build
+- `npm test` — Vitest smoke tests: builds the app, starts `next start` on a free port, checks `/` returns 200 and an unknown URL returns 404, then shuts the server down (setup in `tests/global-setup.ts`)
 - `npm run lint` — ESLint (includes `eslint-config-prettier`)
 - `npm run format` / `npm run format:check` — Prettier write / check
 
