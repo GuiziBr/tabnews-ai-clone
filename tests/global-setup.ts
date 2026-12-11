@@ -1,6 +1,8 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
 import type { TestProject } from "vitest/node";
 
 const require = createRequire(import.meta.url);
@@ -50,7 +52,25 @@ function killServer(signal: NodeJS.Signals = "SIGTERM"): void {
   }
 }
 
+function loadDevelopmentEnv(): string {
+  // `next start` runs with NODE_ENV=production and ignores .env.development,
+  // so load it here. Variables already set (e.g. in CI) are not overridden.
+  const envFile = fileURLToPath(
+    new URL("../.env.development", import.meta.url),
+  );
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    throw new Error(
+      "DATABASE_URL is not set. Create .env.development (see .env.example) and run `npm run db:up`.",
+    );
+  }
+  return databaseUrl;
+}
+
 export async function setup(project: TestProject) {
+  const databaseUrl = loadDevelopmentEnv();
   const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
 
   console.log("[e2e] building Next.js app...");
@@ -83,6 +103,7 @@ export async function setup(project: TestProject) {
   }
 
   project.provide("baseUrl", baseUrl);
+  project.provide("databaseUrl", databaseUrl);
 }
 
 export async function teardown() {
@@ -105,5 +126,6 @@ export async function teardown() {
 declare module "vitest" {
   export interface ProvidedContext {
     baseUrl: string;
+    databaseUrl: string;
   }
 }
