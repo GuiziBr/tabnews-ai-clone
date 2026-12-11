@@ -22,8 +22,7 @@ export async function GET() {
     return Response.json(
       {
         updated_at: new Date().toISOString(),
-        // DELIBERATE BUG (CI demo): reports the wrong database version.
-        dependencies: { database: { ...rows[0], version: "18.0" } },
+        dependencies: { database: rows[0] },
       },
       { headers: { "Cache-Control": "no-store" } },
     );
