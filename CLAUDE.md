@@ -9,7 +9,8 @@ Node 26 (see `.nvmrc` and `engines`; CI reads `.nvmrc`).
 
 - `npm run dev` — dev server on http://localhost:3000
 - `npm run build` — production build
-- `npm test` — Vitest smoke tests: builds the app, starts `next start` on a free port, checks `/` returns 200 and an unknown URL returns 404, then shuts the server down (setup in `tests/global-setup.ts`)
+- `npm test` — Vitest E2E tests: builds the app, starts `next start` on a free port, hits every route over HTTP against the real database (run `npm run db:up` first), then shuts the server down (setup in `tests/global-setup.ts`)
+- `npm run db:up` / `db:down` / `db:reset` — local Postgres 19.0 in Docker (`compose.yaml`, credentials in git-ignored `.env.development`; copy `.env.example`). `db:reset` also deletes the data volume
 - `npm run lint` — ESLint (includes `eslint-config-prettier`)
 - `npm run format` / `npm run format:check` — Prettier write / check
 
